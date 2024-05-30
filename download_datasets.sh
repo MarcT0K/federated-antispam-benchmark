@@ -19,6 +19,9 @@ rm "multilingual_spam_dataset.zip"
 
 # Enron spam dataset
 
+mkdir enron
+cd enron
+
 wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron1.tar.gz"
 wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron2.tar.gz"
 wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron3.tar.gz"
@@ -26,7 +29,7 @@ wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron4
 wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron5.tar.gz"
 wget "http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/preprocessed/enron6.tar.gz"
 
-tar -xvf "enron*.tar.gz"
+tar -xvf "enron1.tar.gz"
 tar -xvf "enron2.tar.gz"
 tar -xvf "enron3.tar.gz"
 tar -xvf "enron4.tar.gz"
@@ -34,6 +37,7 @@ tar -xvf "enron5.tar.gz"
 tar -xvf "enron6.tar.gz"
 
 rm enron*.tar.gz
+cd ..
 
 # Twitter spam dataset
 
