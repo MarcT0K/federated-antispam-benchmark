@@ -2,10 +2,10 @@
 
 - Ajouter SMS spam dataset
 - Ajouter Enron spam dataset: http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/index.html
-- Ajouter Code ALLTAG dataset (dataset allemand): https://github.com/codealltag/CodEAlltag_pXL_GERMAN
-- Ajouter Coris dataset (dataset italien): http://corpora.dslo.unibo.it/TCORIS/
-- Ajouter Comere dataset (dataset français): https://repository.ortolang.fr/api/content/comere/v3.3/cmr-simuligne.html
-
+- Ajouter multilingual dataset
+- Ajouter Twitter dataset
+- Ajouter MLMA dataset: https://huggingface.co/datasets/nedjmaou/MLMA_hate_speech
+  
 # Implémentation
 
 - Word stemming
@@ -24,5 +24,4 @@
 
 - SMS spam dataset (séparation du dataset uniformément aléatoire)
 - Enron spam dataset (séparation basée sur les boites mails)
-- ALLTAG + Comere + Coris (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
-- ALLTAG + Comere + Coris (séparation basée sur la langue)
+- Multilingual (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
