@@ -1,17 +1,17 @@
 # Datasets
 
-- Ajouter SMS spam dataset
-- Ajouter Enron spam dataset: http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/index.html
-- Ajouter multilingual dataset
-- Ajouter Twitter dataset
-- Ajouter MLMA dataset: https://huggingface.co/datasets/nedjmaou/MLMA_hate_speech
+- [Done] Ajouter SMS spam dataset
+- [Done] Ajouter Enron spam dataset: http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/index.html
+- [Done] Ajouter multilingual dataset
+- [Done] Ajouter Twitter dataset
+- [Done] Ajouter MLMA dataset: https://huggingface.co/datasets/nedjmaou/MLMA_hate_speech
   
 # Implémentation
 
-- Word stemming
-- Hashing trick
-- Multilingual hashing trick
-- Modèle NB
+- [Done] Word stemming
+- [Done] Hashing trick
+- [Done] Multilingual hashing trick
+- [Done] Modèle NB
 - Modèle fédéré
 
 # Comparaison en centralisé
