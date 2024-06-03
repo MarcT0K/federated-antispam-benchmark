@@ -31,6 +31,6 @@
 - Comparaison basée sur la personalization
 
 
-# Améliorer l'inférence
+# Inférence optimisée
 
   

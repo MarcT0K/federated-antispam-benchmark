@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import string
 from abc import abstractmethod
 from typing import Dict, Optional, List
 
@@ -17,6 +18,11 @@ from datasets import extract_sms_spam
 
 def hash_string(string):
     return hashlib.md5(string.encode()).hexdigest()
+
+
+def strip_text(text):
+    table = str.maketrans(dict.fromkeys(string.punctuation))
+    return text.translate(table).lower()
 
 
 class NaiveBayes:
@@ -86,11 +92,15 @@ class NaiveBayes:
             if label == 1:
                 self.nb_samples_1 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_1[word] = self.word_counts_1.get(word, 0) + count
+                    self.word_counts_1[word] = self.word_counts_1.get(
+                        word, 0
+                    )  # + count
             elif label == 0:
                 self.nb_samples_0 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_0[word] = self.word_counts_0.get(word, 0) + count
+                    self.word_counts_0[word] = self.word_counts_0.get(
+                        word, 0
+                    )  # + count
             else:
                 raise ValueError("Invalid label: " + str(label))
 
@@ -117,7 +127,7 @@ class NaiveBayes:
                 self.log_posterior_1.get(word, self.log_default_prob_1) * count
             )
 
-        print(log_prob_0, log_prob_1)
+        # print(log_prob_0, log_prob_1)
         return int(log_prob_1 > log_prob_0)
 
 
@@ -139,12 +149,12 @@ class NaiveBayesWithStemming(NaiveBayes):
         self.stemmer = SnowballStemmer(lang)
 
     def preprocess(self, message):
+        message = strip_text(message)
         sp_vect = {}
-        words = message.split()
+        words = nltk.word_tokenize(message)
         for word in words:
             if word not in stopwords.words(self.lang):
                 stemmed_word = self.stemmer.stem(word)
-                # Remark: We keep the punctation
                 sp_vect[stemmed_word] = sp_vect.get(stemmed_word, 0) + 1
 
         return sp_vect
@@ -203,8 +213,12 @@ def basic_benchmark():
     for i in range(n_train, sms.shape[0]):
         pred = nb.predict(sms["Message"][i])
         good_pred += int(pred == sms["Label"][i])
-        print(pred, sms["Label"][i])
+        # print(pred, sms["Label"][i])
         tot += 1
     print("Accuracy (%):", good_pred / tot)
     print(good_pred, tot, sms.shape[0])
     print(nb.log_prior_0, nb.log_prior_1)
+
+
+if __name__ == "__main__":
+    basic_benchmark()
