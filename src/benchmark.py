@@ -2,7 +2,7 @@ from models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
 from datasets import extract_sms_spam
 
 
-def basic_scikitlearn():
+def basic_benchmark_on_sms_spam():
     sms = extract_sms_spam()
     n_train = int(0.7 * sms.shape[0])
 
@@ -16,4 +16,4 @@ def basic_scikitlearn():
 
 
 if __name__ == "__main__":
-    basic_scikitlearn()
+    basic_benchmark_on_sms_spam()

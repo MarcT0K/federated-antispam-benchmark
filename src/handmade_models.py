@@ -71,7 +71,7 @@ class NaiveBayes:
 
         self.log_posterior_1 = {}
         total_words_1 = sum(self.word_counts_1.values())
-        for word, count in self.word_counts_0.items():
+        for word, count in self.word_counts_1.items():
             self.log_posterior_1[word] = math.log(1 + count) - math.log(
                 total_words_1 + self.nb_nnz_features
             )
@@ -92,14 +92,14 @@ class NaiveBayes:
             if label == 1:
                 self.nb_samples_1 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_1[word] = self.word_counts_1.get(
-                        word, 0
+                    self.word_counts_1[word] = (
+                        self.word_counts_1.get(word, 0) + 1
                     )  # + count
             elif label == 0:
                 self.nb_samples_0 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_0[word] = self.word_counts_0.get(
-                        word, 0
+                    self.word_counts_0[word] = (
+                        self.word_counts_0.get(word, 0) + 1
                     )  # + count
             else:
                 raise ValueError("Invalid label: " + str(label))
