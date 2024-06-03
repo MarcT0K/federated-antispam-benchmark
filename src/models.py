@@ -1,7 +1,7 @@
 import hashlib
-import math
+from os import remove
+import string
 from abc import abstractmethod
-from typing import Dict, Optional, List
 
 import nltk
 from sklearn.feature_extraction.text import CountVectorizer
@@ -13,15 +13,19 @@ from nltk.stem.snowball import SnowballStemmer
 from nltk.corpus import stopwords
 
 
-def hash_string(string):
-    return hashlib.md5(string.encode()).hexdigest()
+def hash_string(text):
+    return hashlib.md5(text.encode()).hexdigest()
+
+
+def strip_text(text):
+    table = str.maketrans(dict.fromkeys(string.punctuation))
+    return text.translate(table).lower()
 
 
 class NaiveBayes:
-    model = MultinomialNB()
-    vectorizer = CountVectorizer()
-
     def __init__(self, lang="english"):
+        self.model = MultinomialNB()
+        self.vectorizer = CountVectorizer()
         self.lang = lang
 
     @abstractmethod
@@ -41,7 +45,11 @@ class NaiveBayes:
 
 class NaiveBayesRaw(NaiveBayes):
     def _preprocess_text(self, text):
-        words = nltk.word_tokenize(text)
+        text = strip_text(text)
+        words = nltk.word_tokenize(
+            text,
+            language=self.lang,
+        )
         final_text = ""
         for word in words:
             if word not in stopwords.words(self.lang):
@@ -55,7 +63,8 @@ class NaiveBayesWithStemming(NaiveBayes):
         self.stemmer = SnowballStemmer(lang)
 
     def _preprocess_text(self, text):
-        words = nltk.word_tokenize(text)
+        text = strip_text(text)
+        words = nltk.word_tokenize(text, language=self.lang)
         final_text = ""
         for word in words:
             if word not in stopwords.words(self.lang):
@@ -66,7 +75,8 @@ class NaiveBayesWithStemming(NaiveBayes):
 
 class NaiveBayesWithHashing(NaiveBayesWithStemming):
     def _preprocess_text(self, text):
-        words = nltk.word_tokenize(text)
+        text = strip_text(text)
+        words = nltk.word_tokenize(text, language=self.lang)
         final_text = ""
         for word in words:
             if word not in stopwords.words(self.lang):
@@ -85,6 +95,7 @@ class MultilingualNaiveBayes(NaiveBayes):
         self.stemmers = {lang: SnowballStemmer(lang) for lang in langs}
 
     def _preprocess_text(self, text):
+        text = strip_text(text)
         words = nltk.word_tokenize(text["Message"])
         lang = text["Language"]
         final_text = ""
