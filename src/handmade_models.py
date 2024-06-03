@@ -92,15 +92,11 @@ class NaiveBayes:
             if label == 1:
                 self.nb_samples_1 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_1[word] = (
-                        self.word_counts_1.get(word, 0) + 1
-                    )  # + count
+                    self.word_counts_1[word] = (self.word_counts_1.get(word, 0)) + count
             elif label == 0:
                 self.nb_samples_0 += 1
                 for word, count in sp_vect.items():
-                    self.word_counts_0[word] = (
-                        self.word_counts_0.get(word, 0) + 1
-                    )  # + count
+                    self.word_counts_0[word] = (self.word_counts_0.get(word, 0)) + count
             else:
                 raise ValueError("Invalid label: " + str(label))
 
@@ -120,6 +116,9 @@ class NaiveBayes:
         log_prob_1 = self.log_prior_1
 
         for word, count in sp_vect.items():
+            # REMARK: to obtain the exact same results as Scikit Learn,
+            # We must include the following line (to ignore words unknown at training time)
+            # if word in self.log_posterior_0 or word in self.log_posterior_1:
             log_prob_0 += (
                 self.log_posterior_0.get(word, self.log_default_prob_0) * count
             )
@@ -127,7 +126,6 @@ class NaiveBayes:
                 self.log_posterior_1.get(word, self.log_default_prob_1) * count
             )
 
-        # print(log_prob_0, log_prob_1)
         return int(log_prob_1 > log_prob_0)
 
 
