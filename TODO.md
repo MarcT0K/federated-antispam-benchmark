@@ -11,17 +11,26 @@
 - [Done] Word stemming
 - [Done] Hashing trick
 - [Done] Multilingual hashing trick
-- [Done] Modèle NB
+- [Done] Modèle Multinomial NB
 - Modèle fédéré
 
 # Comparaison en centralisé
 
-- NB sur mots bruts vs. NB + stemming
-- NB + stemming vs. NB + stemming + hashing
+- [Done] NB sur mots bruts vs. NB + stemming
+- [Done] NB + stemming vs. NB + stemming + hashing
 - NB + stemming + hashing vs. NB + stemming + multilingue hashing
+- NB on sliding window
+- NB avec hashing vs. NB avec signed hashing
 
 # Comparaison centralisé vs. fédéré
 
 - SMS spam dataset (séparation du dataset uniformément aléatoire)
 - Enron spam dataset (séparation basée sur les boites mails)
 - Multilingual (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
+- Comparaison basée sur le niveau de privacy (None, Fédéré simple, Fédéré avec hashing, Fédéré avec shuffling-based agg, Fédéré Shuffle DP)
+- Comparaison basée sur la personalization
+
+
+# Améliorer l'inférence
+
+  
