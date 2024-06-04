@@ -13,6 +13,7 @@
 - [Done] Multilingual hashing trick
 - [Done] Modèle Multinomial NB
 - Refactor and rename handmade models
+- Parallelize
 - Modèle fédéré
 
 # Comparaison en centralisé
@@ -30,7 +31,6 @@
 - Multilingual (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
 - Comparaison basée sur le niveau de privacy (None, Fédéré simple, Fédéré avec hashing, Fédéré avec shuffling-based agg, Fédéré Shuffle DP)
 - Comparaison basée sur la personalization
-
 
 # Inférence optimisée
 

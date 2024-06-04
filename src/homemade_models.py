@@ -1,19 +1,26 @@
-# TODO: DEBUG THESE MODELS
-
 import hashlib
 import math
+import multiprocessing
 import string
 from abc import abstractmethod
+from contextlib import contextmanager
 from typing import Dict, Optional, List
 
 import nltk
+import tqdm
 
 nltk.download("stopwords")
 nltk.download("punkt")
 from nltk.stem.snowball import SnowballStemmer
 from nltk.corpus import stopwords
 
-from datasets import extract_sms_spam
+
+@contextmanager
+def poolcontext(*args, **kwargs):
+    """Context manager to standardize the parallelized functions."""
+    pool = multiprocessing.Pool(*args, **kwargs)
+    yield pool
+    pool.terminate()
 
 
 def hash_string(string):
@@ -27,78 +34,72 @@ def strip_text(text):
 
 class NaiveBayes:
     # Reference: https://link.springer.com/chapter/10.1007/978-3-540-30549-1_43
+    # Implemented only for binary classification
 
-    log_prior_0: float = 0.0
-    nb_samples_0: int = 0
-    log_posterior_0: Optional[Dict[str, float]] = None
-    word_counts_0: Optional[Dict[str, int]] = None
-    log_default_prob_0: float = 0.0
-
-    log_prior_1: float = 0.0
-    nb_samples_1: int = 0
-    log_posterior_1: Optional[Dict[str, float]] = None
-    word_counts_1: Optional[Dict[str, int]] = None
-    log_default_prob_1: float = 0.0
-
-    nb_nnz_features: int = 0  # Number non-zero features in total
+    log_prior: Optional[List[float]] = None
+    nb_samples: Optional[List[int]] = None
+    log_posterior: Optional[Dict[str, List[float]]] = None
+    word_counts: Optional[Dict[str, List[int]]] = None
+    log_default_prob: Optional[List[float]] = None
 
     def __init__(self, lang="english"):
         self.lang = lang
 
     def _update_log_prob(self):
-        assert self.word_counts_0 is not None and self.word_counts_1 is not None
-        assert self.nb_samples_0 and self.nb_samples_1
+        assert self.word_counts is not None
+        assert self.nb_samples is not None
 
-        self.nb_nnz_features = len(
-            set(self.word_counts_0.keys()).union(self.word_counts_1.keys())
+        nb_nnz_features = len(self.word_counts.keys())
+
+        self.log_prior = [0.0, 0.0]
+
+        self.log_prior[0] = math.log(self.nb_samples[0]) - math.log(
+            self.nb_samples[0] + self.nb_samples[1]
+        )
+        self.log_prior[1] = math.log(self.nb_samples[1]) - math.log(
+            self.nb_samples[0] + self.nb_samples[1]
         )
 
-        self.log_prior_0 = math.log(self.nb_samples_0) - math.log(
-            self.nb_samples_0 + self.nb_samples_1
-        )
-        self.log_prior_1 = math.log(self.nb_samples_1) - math.log(
-            self.nb_samples_0 + self.nb_samples_1
-        )
+        self.log_posterior = {}
+        total_words = [0, 0]
+        for count_0, count_1 in self.word_counts.values():
+            total_words[0] += count_0
+            total_words[1] += count_1
 
-        self.log_posterior_0 = {}
-        total_words_0 = sum(self.word_counts_0.values())
-        for word, count in self.word_counts_0.items():
-            self.log_posterior_0[word] = math.log(1 + count) - math.log(
-                total_words_0 + self.nb_nnz_features
+        self.log_default_prob = [0.0, 0.0]
+        self.log_default_prob[0] = -math.log(total_words[0] + nb_nnz_features)
+        self.log_default_prob[1] = -math.log(total_words[1] + nb_nnz_features)
+
+        for word, (count_0, count_1) in self.word_counts.items():
+            posterior_0 = math.log(1 + count_0) - math.log(
+                total_words[0] + nb_nnz_features
             )
-            # Remark: we apply a Laplace smoothing on the probabilities to cover unknown words.
-        self.log_default_prob_0 = -math.log(total_words_0 + self.nb_nnz_features)
 
-        self.log_posterior_1 = {}
-        total_words_1 = sum(self.word_counts_1.values())
-        for word, count in self.word_counts_1.items():
-            self.log_posterior_1[word] = math.log(1 + count) - math.log(
-                total_words_1 + self.nb_nnz_features
+            posterior_1 = math.log(1 + count_1) - math.log(
+                total_words[1] + nb_nnz_features
             )
+            self.log_posterior[word] = [posterior_0, posterior_1]
             # Remark: we apply a Laplace smoothing on the probabilities to cover unknown words.
-        self.log_default_prob_1 = -math.log(total_words_1 + self.nb_nnz_features)
 
     def fit(self, X: List[str], y: List[int]):
         if len(X) != len(y):
             raise ValueError("X and y have different length.")
 
-        self.word_counts_0 = {}
-        self.word_counts_1 = {}
-        self.nb_samples_1 = 0
-        self.nb_samples_0 = 0
+        self.word_counts = {}
+        self.nb_samples = [0, 0]
 
-        for message, label in zip(X, y):
+        for message, label in tqdm.tqdm(
+            iterable=zip(X, y), total=len(y), desc="Keyword extraction"
+        ):
             sp_vect = self.preprocess(message)
-            if label == 1:
-                self.nb_samples_1 += 1
-                for word, count in sp_vect.items():
-                    self.word_counts_1[word] = (self.word_counts_1.get(word, 0)) + count
-            elif label == 0:
-                self.nb_samples_0 += 1
-                for word, count in sp_vect.items():
-                    self.word_counts_0[word] = (self.word_counts_0.get(word, 0)) + count
-            else:
-                raise ValueError("Invalid label: " + str(label))
+            self.nb_samples[label] += 1
+
+            for word, count in sp_vect.items():
+                if label not in [0, 1]:
+                    raise ValueError("Invalid label: " + str(label))
+                if word not in self.word_counts:
+                    self.word_counts[word] = [0, 0]
+                self.word_counts[word][label] += count
 
         self._update_log_prob()
 
@@ -107,24 +108,20 @@ class NaiveBayes:
         raise NotImplementedError
 
     def predict(self, message):
-        if self.log_posterior_0 is None or self.log_posterior_1 is None:
+        if self.log_posterior is None or self.log_prior is None:
             raise ValueError("Model must be trained first")
 
         sp_vect = self.preprocess(message)
 
-        log_prob_0 = self.log_prior_0
-        log_prob_1 = self.log_prior_1
+        log_prob_0 = self.log_prior[0]
+        log_prob_1 = self.log_prior[1]
 
         for word, count in sp_vect.items():
             # REMARK: to obtain the exact same results as Scikit Learn,
             # We must include the following line (to ignore words unknown at training time)
-            if word in self.log_posterior_0 or word in self.log_posterior_1:
-                log_prob_0 += (
-                    self.log_posterior_0.get(word, self.log_default_prob_0) * count
-                )
-                log_prob_1 += (
-                    self.log_posterior_1.get(word, self.log_default_prob_1) * count
-                )
+            if word in self.log_posterior:
+                log_prob_0 += self.log_posterior[word][0] * count
+                log_prob_1 += self.log_posterior[word][1] * count
 
         return int(log_prob_1 > log_prob_0)
 
@@ -201,24 +198,3 @@ class MultilingualNaiveBayes(NaiveBayes):
                 sp_vect[hashed_with_lang] = sp_vect.get(hashed_with_lang, 0) + 1
 
         return sp_vect
-
-
-def basic_benchmark():
-    sms = extract_sms_spam()
-    n_train = int(0.7 * sms.shape[0])
-
-    for model in [NaiveBayesRaw, NaiveBayesWithStemming, NaiveBayesWithHashing]:
-        nb = model("english")
-        nb.fit(sms["Message"][:n_train], sms["Label"][:n_train])
-
-        good_pred = 0
-        tot = 0
-        for i in range(n_train, sms.shape[0]):
-            pred = nb.predict(sms["Message"][i])
-            good_pred += int(pred == sms["Label"][i])
-            tot += 1
-        print(f"Accuracy [{model}] (%):", good_pred / tot)
-
-
-if __name__ == "__main__":
-    basic_benchmark()
