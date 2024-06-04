@@ -6,8 +6,9 @@ from typing import Dict, Optional, List
 
 import nltk
 
-nltk.download("stopwords")
-nltk.download("punkt")
+nltk.download("stopwords", quiet=True)
+nltk.download("punkt", quiet=True)
+
 from nltk.stem.snowball import SnowballStemmer
 from nltk.corpus import stopwords
 
@@ -35,7 +36,7 @@ class NaiveBayes:
 
     def __init__(self, lang="english"):
         self.lang = lang
-        pandarallel.initialize(progress_bar=True, verbose=1)
+        pandarallel.initialize(progress_bar=False, verbose=1)
 
     def _update_log_prob(self):
         assert self.word_counts is not None
@@ -80,11 +81,10 @@ class NaiveBayes:
         self.word_counts = {}
         self.nb_samples = [0, 0]
 
-        vectorized = X.parallel_apply(self.preprocess)
+        vectorized = X.parallel_apply(self._preprocess_text)
 
-        for i in range(y.shape[0]):
-            label = y[i]
-            sp_vect = vectorized[i]
+        for ind, label in y.items():
+            sp_vect = vectorized[ind]
 
             self.nb_samples[label] += 1
 
@@ -97,15 +97,24 @@ class NaiveBayes:
 
         self._update_log_prob()
 
+    def set_params(self, nb_samples, word_counts):
+        self.nb_samples = nb_samples
+        self.word_counts = word_counts
+        self._update_log_prob()
+
     @abstractmethod
-    def preprocess(self, message):
+    def _preprocess_text(self, message):
+        raise NotImplementedError
+
+    @abstractmethod
+    def __str__(self) -> str:
         raise NotImplementedError
 
     def _predict_single(self, message):
         if self.log_posterior is None or self.log_prior is None:
             raise ValueError("Model must be trained first")
 
-        sp_vect = self.preprocess(message)
+        sp_vect = self._preprocess_text(message)
 
         log_prob_0 = self.log_prior[0]
         log_prob_1 = self.log_prior[1]
@@ -124,7 +133,7 @@ class NaiveBayes:
 
 
 class NaiveBayesRaw(NaiveBayes):
-    def preprocess(self, message):
+    def _preprocess_text(self, message):
         message = strip_text(message)
         sp_vect = {}
         words = message.split()
@@ -135,13 +144,16 @@ class NaiveBayesRaw(NaiveBayes):
 
         return sp_vect
 
+    def __str__(self) -> str:
+        return "Vanilla Naive Bayes"
+
 
 class NaiveBayesWithStemming(NaiveBayes):
     def __init__(self, lang):
         super().__init__(lang)
         self.stemmer = SnowballStemmer(lang)
 
-    def preprocess(self, message):
+    def _preprocess_text(self, message):
         message = strip_text(message)
         sp_vect = {}
         words = message.split()
@@ -152,9 +164,12 @@ class NaiveBayesWithStemming(NaiveBayes):
 
         return sp_vect
 
+    def __str__(self) -> str:
+        return "Naive Bayes with word stemming"
+
 
 class NaiveBayesWithHashing(NaiveBayesWithStemming):
-    def preprocess(self, message):
+    def _preprocess_text(self, message):
         message = strip_text(message)
         sp_vect = {}
         words = message.split()
@@ -167,6 +182,9 @@ class NaiveBayesWithHashing(NaiveBayesWithStemming):
 
         return sp_vect
 
+    def __str__(self) -> str:
+        return "Naive Bayes with word stemming and hashing"
+
 
 class MultilingualNaiveBayes(NaiveBayes):
     def __init__(self, langs):
@@ -176,7 +194,7 @@ class MultilingualNaiveBayes(NaiveBayes):
         super().__init__()
         self.stemmers = {lang: SnowballStemmer(lang) for lang in langs}
 
-    def preprocess(self, message):
+    def _preprocess_text(self, message):
         if len(message) != 2:
             raise ValueError("Invalid message format for multilingual messages")
         content, lang = message
@@ -195,3 +213,6 @@ class MultilingualNaiveBayes(NaiveBayes):
                 sp_vect[hashed_with_lang] = sp_vect.get(hashed_with_lang, 0) + 1
 
         return sp_vect
+
+    def __str__(self) -> str:
+        return "Naive Bayes with multilingual support based on stemming and hashing"

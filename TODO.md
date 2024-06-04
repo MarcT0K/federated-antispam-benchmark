@@ -14,7 +14,7 @@
 - [Done] Modèle Multinomial NB
 - [Done] Refactor and rename handmade models
 - [Done] Parallelize
-- Modèle fédéré
+- [Done] Modèle fédéré
 
 # Comparaison en centralisé
 
@@ -26,7 +26,7 @@
 
 # Comparaison centralisé vs. fédéré
 
-- SMS spam dataset (séparation du dataset uniformément aléatoire)
+- [Done] SMS spam dataset (séparation du dataset uniformément aléatoire)
 - Enron spam dataset (séparation basée sur les boites mails)
 - Multilingual (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
 - Comparaison basée sur le niveau de privacy (None, Fédéré simple, Fédéré avec hashing, Fédéré avec shuffling-based agg, Fédéré Shuffle DP)

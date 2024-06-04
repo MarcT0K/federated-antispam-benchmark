@@ -1,5 +1,4 @@
 import hashlib
-from os import remove
 import string
 from abc import abstractmethod
 
@@ -7,8 +6,9 @@ import nltk
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 
-nltk.download("stopwords")
-nltk.download("punkt")
+nltk.download("stopwords", quiet=True)
+nltk.download("punkt", quiet=True)
+
 from nltk.stem.snowball import SnowballStemmer
 from nltk.corpus import stopwords
 
