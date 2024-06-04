@@ -1,4 +1,4 @@
-from models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
+from sklearn_models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
 from datasets import extract_sms_spam
 
 

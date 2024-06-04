@@ -118,19 +118,20 @@ class NaiveBayes:
         for word, count in sp_vect.items():
             # REMARK: to obtain the exact same results as Scikit Learn,
             # We must include the following line (to ignore words unknown at training time)
-            # if word in self.log_posterior_0 or word in self.log_posterior_1:
-            log_prob_0 += (
-                self.log_posterior_0.get(word, self.log_default_prob_0) * count
-            )
-            log_prob_1 += (
-                self.log_posterior_1.get(word, self.log_default_prob_1) * count
-            )
+            if word in self.log_posterior_0 or word in self.log_posterior_1:
+                log_prob_0 += (
+                    self.log_posterior_0.get(word, self.log_default_prob_0) * count
+                )
+                log_prob_1 += (
+                    self.log_posterior_1.get(word, self.log_default_prob_1) * count
+                )
 
         return int(log_prob_1 > log_prob_0)
 
 
 class NaiveBayesRaw(NaiveBayes):
     def preprocess(self, message):
+        message = strip_text(message)
         sp_vect = {}
         words = message.split()
         for word in words:
@@ -149,7 +150,7 @@ class NaiveBayesWithStemming(NaiveBayes):
     def preprocess(self, message):
         message = strip_text(message)
         sp_vect = {}
-        words = nltk.word_tokenize(message)
+        words = message.split()
         for word in words:
             if word not in stopwords.words(self.lang):
                 stemmed_word = self.stemmer.stem(word)
@@ -160,6 +161,7 @@ class NaiveBayesWithStemming(NaiveBayes):
 
 class NaiveBayesWithHashing(NaiveBayesWithStemming):
     def preprocess(self, message):
+        message = strip_text(message)
         sp_vect = {}
         words = message.split()
         for word in words:
@@ -185,8 +187,9 @@ class MultilingualNaiveBayes(NaiveBayes):
             raise ValueError("Invalid message format for multilingual messages")
         content, lang = message
 
+        content = strip_text(content)
         sp_vect = {}
-        words = content.split()
+        words = nltk.word_tokenize(content)
         for word in words:
             if word not in stopwords.words(lang):
                 stemmed_word = self.stemmers[lang].stem(word)
@@ -203,19 +206,18 @@ class MultilingualNaiveBayes(NaiveBayes):
 def basic_benchmark():
     sms = extract_sms_spam()
     n_train = int(0.7 * sms.shape[0])
-    nb = NaiveBayesWithStemming("english")
-    nb.fit(sms["Message"][:n_train], sms["Label"][:n_train])
 
-    good_pred = 0
-    tot = 0
-    for i in range(n_train, sms.shape[0]):
-        pred = nb.predict(sms["Message"][i])
-        good_pred += int(pred == sms["Label"][i])
-        # print(pred, sms["Label"][i])
-        tot += 1
-    print("Accuracy (%):", good_pred / tot)
-    print(good_pred, tot, sms.shape[0])
-    print(nb.log_prior_0, nb.log_prior_1)
+    for model in [NaiveBayesRaw, NaiveBayesWithStemming, NaiveBayesWithHashing]:
+        nb = model("english")
+        nb.fit(sms["Message"][:n_train], sms["Label"][:n_train])
+
+        good_pred = 0
+        tot = 0
+        for i in range(n_train, sms.shape[0]):
+            pred = nb.predict(sms["Message"][i])
+            good_pred += int(pred == sms["Label"][i])
+            tot += 1
+        print(f"Accuracy [{model}] (%):", good_pred / tot)
 
 
 if __name__ == "__main__":
