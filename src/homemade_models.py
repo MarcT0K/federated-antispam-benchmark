@@ -1,26 +1,17 @@
 import hashlib
 import math
-import multiprocessing
 import string
 from abc import abstractmethod
-from contextlib import contextmanager
 from typing import Dict, Optional, List
 
 import nltk
-import tqdm
 
 nltk.download("stopwords")
 nltk.download("punkt")
 from nltk.stem.snowball import SnowballStemmer
 from nltk.corpus import stopwords
 
-
-@contextmanager
-def poolcontext(*args, **kwargs):
-    """Context manager to standardize the parallelized functions."""
-    pool = multiprocessing.Pool(*args, **kwargs)
-    yield pool
-    pool.terminate()
+from pandarallel import pandarallel
 
 
 def hash_string(string):
@@ -44,6 +35,7 @@ class NaiveBayes:
 
     def __init__(self, lang="english"):
         self.lang = lang
+        pandarallel.initialize(progress_bar=True, verbose=1)
 
     def _update_log_prob(self):
         assert self.word_counts is not None
@@ -81,17 +73,19 @@ class NaiveBayes:
             self.log_posterior[word] = [posterior_0, posterior_1]
             # Remark: we apply a Laplace smoothing on the probabilities to cover unknown words.
 
-    def fit(self, X: List[str], y: List[int]):
-        if len(X) != len(y):
+    def fit(self, X, y):
+        if X.shape[0] != y.shape[0]:
             raise ValueError("X and y have different length.")
 
         self.word_counts = {}
         self.nb_samples = [0, 0]
 
-        for message, label in tqdm.tqdm(
-            iterable=zip(X, y), total=len(y), desc="Keyword extraction"
-        ):
-            sp_vect = self.preprocess(message)
+        vectorized = X.parallel_apply(self.preprocess)
+
+        for i in range(y.shape[0]):
+            label = y[i]
+            sp_vect = vectorized[i]
+
             self.nb_samples[label] += 1
 
             for word, count in sp_vect.items():
@@ -107,7 +101,7 @@ class NaiveBayes:
     def preprocess(self, message):
         raise NotImplementedError
 
-    def predict(self, message):
+    def _predict_single(self, message):
         if self.log_posterior is None or self.log_prior is None:
             raise ValueError("Model must be trained first")
 
@@ -124,6 +118,9 @@ class NaiveBayes:
                 log_prob_1 += self.log_posterior[word][1] * count
 
         return int(log_prob_1 > log_prob_0)
+
+    def predict(self, x):
+        return x.parallel_apply(self._predict_single)
 
 
 class NaiveBayesRaw(NaiveBayes):

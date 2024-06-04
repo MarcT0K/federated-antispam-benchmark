@@ -12,8 +12,8 @@
 - [Done] Hashing trick
 - [Done] Multilingual hashing trick
 - [Done] Modèle Multinomial NB
-- Refactor and rename handmade models
-- Parallelize
+- [Done] Refactor and rename handmade models
+- [Done] Parallelize
 - Modèle fédéré
 
 # Comparaison en centralisé
