@@ -12,6 +12,7 @@
 - [Done] Hashing trick
 - [Done] Multilingual hashing trick
 - [Done] Modèle Multinomial NB
+- Refactor and rename handmade models
 - Modèle fédéré
 
 # Comparaison en centralisé
