@@ -1,8 +1,16 @@
 from homemade_models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
-from datasets import extract_sms_spam, extract_enron_spam
+from datasets import (
+    extract_sms_spam,
+    extract_enron_spam,
+    extract_twitter_spam,
+)
 from aggregation import simple_aggregation
 
-extraction_dict = {"enron": extract_enron_spam, "sms spam": extract_sms_spam}
+extraction_dict = {
+    "enron": extract_enron_spam,
+    "sms": extract_sms_spam,
+    "twitter": extract_twitter_spam,
+}
 
 
 def basic_centralized_benchmark(dataset="sms spam"):
@@ -53,5 +61,6 @@ def basic_federated_benchmark(dataset="sms spam", nb_models=20):
 
 
 if __name__ == "__main__":
-    basic_centralized_benchmark()
-    basic_federated_benchmark()
+    for dataset in extraction_dict.keys():
+        basic_centralized_benchmark(dataset)
+        basic_federated_benchmark(dataset)

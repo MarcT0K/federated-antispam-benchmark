@@ -80,7 +80,7 @@ def extract_enron_spam(choice=0, path="../data/enron"):
     return df
 
 
-def extract_mlma(lang, path="../data/hate_speech_mlma/"):
+def extract_mlma(lang="en", path="../data/hate_speech_mlma/"):
     if lang not in ["ar", "en", "fr"]:
         raise ValueError("Unknown language")
     df = pd.read_csv(path + lang + "_dataset.csv")
