@@ -1,4 +1,4 @@
-from homemade_models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
+from models import NaiveBayesWithStemming, NaiveBayesRaw, NaiveBayesWithHashing
 from datasets import (
     extract_sms_spam,
     extract_enron_spam,

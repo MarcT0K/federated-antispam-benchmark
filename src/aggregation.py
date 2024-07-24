@@ -1,4 +1,4 @@
-from homemade_models import NaiveBayes
+from models import NaiveBayes
 
 
 def simple_aggregation(*models) -> NaiveBayes:
