@@ -15,6 +15,6 @@ We identified the following potential improvements:
 - [Feature engineering] Word stemming to reduce redundancy in the vocabulary.
 - [Feature engineering] Word hashing to reduce the model dimensions.
 - [Feature engineering] N-grams: instead of tokenizing the words individually, we create groups of n adjacent words.
-- [New functionality] Outliar detection (i.e., notify moderators to manually tag messages with unknown words) => Improve the training set in a targeted manner.
+- [New functionality] Outlier detection (i.e., notify moderators to manually tag messages with unknown words) => Improve the training set in a targeted manner.
 - [Enhanced training] Federated learning (with varying privacy settings: None, Hashing, Secure aggregation, Differentially private)
 

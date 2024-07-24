@@ -1,37 +1,36 @@
 # Datasets
 
-- [Done] Ajouter SMS spam dataset
-- [Done] Ajouter Enron spam dataset: http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/index.html
-- [Done] Ajouter multilingual dataset
-- [Done] Ajouter Twitter dataset
-- [Done] Ajouter MLMA dataset: https://huggingface.co/datasets/nedjmaou/MLMA_hate_speech
+- [Done] Add SMS spam dataset
+- [Done] Add Enron spam dataset: http://nlp.cs.aueb.gr/software_and_datasets/Enron-Spam/index.html
+- [Done] Add multilingual dataset
+- [Done] Add Twitter dataset
+- [Done] Add MLMA dataset: https://huggingface.co/datasets/nedjmaou/MLMA_hate_speech
   
-# Implémentation
+# Implementation
 
 - [Done] Word stemming
 - [Done] Hashing trick
 - [Done] Multilingual hashing trick
-- [Done] Modèle Multinomial NB
+- [Done] Multinomial NB
 - [Done] Refactor and rename handmade models
 - [Done] Parallelize
-- [Done] Modèle fédéré
+- [Done] Federated model
 
-# Comparaison en centralisé
+# Basic benchmark
 
-- [Done] NB sur mots bruts vs. NB + stemming
+- [Done] NB on raw words vs. NB + stemming
 - [Done] NB + stemming vs. NB + stemming + hashing
-- NB + stemming + hashing vs. NB + stemming + multilingue hashing
+- NB + stemming + hashing vs. NB + stemming + multilingual hashing
 - NB on sliding window
-- NB avec hashing vs. NB avec signed hashing
+- NB with hashing vs. NB with signed hashing
 
-# Comparaison centralisé vs. fédéré
+# Advanced benchmark
 
-- [Done] SMS spam dataset (séparation du dataset uniformément aléatoire)
-- Enron spam dataset (séparation basée sur les boites mails)
-- Multilingual (séparation uniforme mais avec une proportion différente de chaque langue entre les clients)
-- Comparaison basée sur le niveau de privacy (None, Fédéré simple, Fédéré avec hashing, Fédéré avec shuffling-based agg, Fédéré Shuffle DP)
-- Comparaison basée sur la personalization
+- [Done] SMS spam dataset (uniform splitting of the dataset)
+- Enron spam dataset (splitting based on mailboxes)
+- Multilingual (uniform splitting, different proportions between clients)
+- Personalized learning
 
-# Inférence optimisée
+# Optimized inference
 
   
