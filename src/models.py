@@ -25,8 +25,10 @@ def strip_text(text):
 
 
 class NaiveBayes:
-    # Reference: https://link.springer.com/chapter/10.1007/978-3-540-30549-1_43
-    # Implemented only for binary classification
+    """NaiveBayes implementation for **binary classification**
+
+    Reference: https://link.springer.com/chapter/10.1007/978-3-540-30549-1_43
+    """
 
     log_prior: Optional[List[float]] = None
     nb_samples: Optional[List[int]] = None
@@ -75,6 +77,11 @@ class NaiveBayes:
             # Remark: we apply a Laplace smoothing on the probabilities to cover unknown words.
 
     def fit(self, X, y):
+        """Trains the Naive Bayes model based on the train data X,y.
+
+        All inputs must be pandas dataframes, and y stores binary values.
+        """
+
         if X.shape[0] != y.shape[0]:
             raise ValueError("X and y have different length.")
 
@@ -129,6 +136,7 @@ class NaiveBayes:
         return int(log_prob_1 > log_prob_0)
 
     def predict(self, x):
+        """Predict"""
         return x.parallel_apply(self._predict_single)
 
 
@@ -149,6 +157,8 @@ class NaiveBayesRaw(NaiveBayes):
 
 
 class NaiveBayesWithStemming(NaiveBayes):
+    """Naive Bayes coupled with a word stemmer to avoid redundancies."""
+
     def __init__(self, lang):
         super().__init__(lang)
         self.stemmer = SnowballStemmer(lang)
@@ -169,6 +179,11 @@ class NaiveBayesWithStemming(NaiveBayes):
 
 
 class NaiveBayesWithHashing(NaiveBayesWithStemming):
+    """Naive Bayes model coupled with a "hashing trick".
+
+    Reference: https://www.cs.cornell.edu/~kilian/papers/ceas2009-paper-11.pdf
+    """
+
     def _preprocess_text(self, message):
         message = strip_text(message)
         sp_vect = {}
@@ -187,6 +202,13 @@ class NaiveBayesWithHashing(NaiveBayesWithStemming):
 
 
 class MultilingualNaiveBayes(NaiveBayes):
+    """Extends the Naive Bayes with "hashing" trick to personalize the model based on the content language.
+
+    When introduced, the hashing trick could enable "model personalization" based on the moderator ID. We can extend it trivially to language personalization.
+
+    Reference: https://www.cs.cornell.edu/~kilian/papers/ceas2009-paper-11.pdf
+    """
+
     def __init__(self, langs):
         if not isinstance(langs, list):
             raise TypeError

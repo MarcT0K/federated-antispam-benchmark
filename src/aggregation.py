@@ -2,6 +2,10 @@ from models import NaiveBayes
 
 
 def simple_aggregation(*models) -> NaiveBayes:
+    """Performs a simple aggregation of multiple Naive Bayes model.
+
+    This corresponds to the standard aggregation used in Federated Learning literature.
+    """
     all_keys = set()
     nb_samples = [0, 0]
     for model in models:

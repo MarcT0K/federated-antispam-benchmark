@@ -16,7 +16,7 @@
 - [Done] Parallelize
 - [Done] Federated model
 - [Done] Logging
-- Comment
+- [Done] Comment
 
 # Basic benchmark
 

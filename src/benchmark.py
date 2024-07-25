@@ -30,6 +30,11 @@ def setup_logger():
 
 
 def basic_centralized_benchmark(dataset_name="SMS"):
+    """Compares the variants of the Naive Bayes model based on various spam datasets.
+
+    The goal is to identify the most accurate Naive Bayes variant.
+    This benchmark tests the models in a "centralized" setup (i.e., no Federated Learning).
+    """
     logger.info(f"Centralized benchmark on {dataset_name}")
     if dataset_name not in extraction_dict:
         raise ValueError("Invalid dataset choice")
@@ -56,7 +61,13 @@ def basic_centralized_benchmark(dataset_name="SMS"):
     return res
 
 
-def basic_federated_benchmark(dataset_name="SMS", n_models=10):
+def basic_federated_benchmark(dataset_name="SMS", n_models=50):
+    """Benchmark the accuracy gain provided by Federated Learning.
+
+    For non-federated setup, we train 50 models on smaller datasets and compare the average accuracy to a "federated" model collaboratively trained using these 50 "local" models.
+
+    All models use the same Naive Bayes variant: Naive Bayes with stemming.
+    """
     logger.info(
         f"Federated benchmark on {dataset_name} (i.e., Naive Bayes with stemming)"
     )
@@ -90,7 +101,7 @@ def basic_federated_benchmark(dataset_name="SMS", n_models=10):
     pred = global_nb.predict(test_data["Message"])
     good_pred = pred == test_data["Label"]
     global_acc = good_pred.mean() * 100
-    logger.info(f"Accuracy [Global model] (%): {global_acc}")
+    logger.info(f"Accuracy [Global model] (%): {global_acc}\n")
     return {
         "Dataset": dataset_name,
         "Non-federated": avg_local_acc,
