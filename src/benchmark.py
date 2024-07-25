@@ -128,7 +128,7 @@ def plot_federated_results(list_res, fig_dir="../figures", filename="fed_acc_gai
         rot=0,
     )
     ax.set(ylabel=r"Accuracy (%)")
-    ax.set_ylim(bottom=80, top=100)
+    ax.set_ylim(bottom=60, top=100)
 
     if not os.path.exists(fig_dir):
         os.makedirs(fig_dir)
