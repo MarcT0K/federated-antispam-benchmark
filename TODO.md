@@ -15,11 +15,14 @@
 - [Done] Refactor and rename handmade models
 - [Done] Parallelize
 - [Done] Federated model
+- [Done] Logging
+- Comment
 
 # Basic benchmark
 
 - [Done] NB on raw words vs. NB + stemming
 - [Done] NB + stemming vs. NB + stemming + hashing
+- [Done] Generates plots
 - NB + stemming + hashing vs. NB + stemming + multilingual hashing
 - NB on sliding window
 - NB with hashing vs. NB with signed hashing
