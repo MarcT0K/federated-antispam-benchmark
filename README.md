@@ -2,19 +2,22 @@
 
 ## Goal of this repo
 
-This repository aims to benchmark simple improvements of the spam filtering deployed on PixelFed.
+This repository provides a minimal framework to test potential improvements to the spam filtering deployed on Pixelfed. In particular, we already use it to benchmark a federated extension of this system. This framework is also appropriate to test spam filtering models other than Naive Bayes, for example.
 
-We implemented the Naive Bayes model from scratch in `homemade_benchmark.py`.
 
-The file `homemade_benchmark.py` is the main benchmark script. The file `sklearn_benchmark.py`  performs a simple benchmark using the Scikit Learn models. This second script is useful to confirm that our homemade implementation behaves like the more general Scikit Learn implementation.
+We also wrote a proposal file to summarize our improvement ideas for Pixelfed: [here](proposal.md)
 
-## Potential improvements identified
 
-We identified the following potential improvements:
+## Codebase structure
 
-- [Feature engineering] Word stemming to reduce redundancy in the vocabulary.
-- [Feature engineering] Word hashing to reduce the model dimensions.
-- [Feature engineering] N-grams: instead of tokenizing the words individually, we create groups of n adjacent words.
-- [New functionality] Outlier detection (i.e., notify moderators to manually tag messages with unknown words) => Improve the training set in a targeted manner.
-- [Enhanced training] Federated learning (with varying privacy settings: None, Hashing, Secure aggregation, Differentially private)
+All the source files are written in Python and are in the folder `\src`. For now, we haven't packaged the code, but it would be a natural next step if this benchmark framework draws some attention.
+
+- `datasets.py`: provides extraction procedures for some real-world datasets.
+- `models.py`: implements spam filtering models from scratch (currently only Naive Bayes).
+- `aggregation.py`: implements aggregation procedures used in Federated Learning.
+- `benchmark.py`: implements simple benchmarks
+
+## Installation
+
+To set up a test envrionment, you need to install the packages listed in `requirements.txt` (i.e., `pip3 install -r requirements.txt`) and download the real-world datasets (i.e., `bash download_datasets.sh`).
 
