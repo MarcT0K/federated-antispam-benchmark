@@ -51,7 +51,7 @@ Finally, hashing does not affect the accuracy of the model. It adds a small comp
 
 ### Secure shuffling
 
-In plain Federated Learning, the coordination server knows the local model of each data owner. To reduce the privacy risk, academics have propose cryptographic protocols to only reveal the aggregated model to the coordination server. These protocols are called "secure aggregation".
+In plain Federated Learning, the coordination server knows the local model of each data owner. To reduce the privacy risk, academics have proposed cryptographic protocols to only reveal the aggregated model to the coordination server. These protocols are called "secure aggregation".
 
 However, contrary to other AI models, our spam filtering model is not suitable for classic secure aggregation protocols. Indeed, spam filtering model can be seen as "sparse" data structure (i.e., an array containing a large majority of zeros). This sparsity comes from the natural language processing (NLP).
 
@@ -81,18 +81,22 @@ Besides the federated extension, this benchmark highlighted other potential impr
 
 - **Stemming**: to avoid redundant words in the dictionary, we can stem the words to only train the models based on the word stems. Stemmers are simple deterministic programs. Open-source stemmers are available for most languages.
  
-- **Outliar detection**: using the Naive Bayes model, we can easily identify words absent from the training data. Messages with unknown words are hard to classify. Thus, we can flag these "outliars", so moderators can manually classify them. This outliar detection would then be a precious tool to assist the moderators and enrich the training data in a targeted manner.
+- **Outliar detection**: using the Naive Bayes model, we can easily identify words absent from the training data. Messages with unknown words are hard to classify. Thus, we can flag these "outliers", so moderators can manually classify them. This outlier detection would then be a precious tool to assist the moderators and enrich the training data in a targeted manner.
 
 ### Advanced features
 
-- Multi-lingual support: the 
+- **Multi-lingual support**: the Fediverse connects users from all around the globe. Handling a large variety of languages is then a challenge for moderators. We could introduce features in the spam filter to tackle this challenge. 
 
-- N-grams
+- **N-grams**: the current spam filter considers the words individually to take decisions. We could improve the detection by building a model based on groups of consecutive words (i.e., n-grams). This approach could capture more subtle word structures. It could be overkill for spam filtering, but valuable for content moderation in general (e.g., to detect hate speech).
 
 ## Perspectives
 
-- Extension to content moderation in general => Could extend this repo
+Based on the forementionned elements, we can describe several directions to pursue this work:
 
-Concrete steps: small scale like blocklist servers. Inria could deploy a shuffling server.
+1. **Develop and deploy a federated spam filtering**. As suggested in previous discussion with members of IFTAS, we could reuse the existing architecture of blocklists. Indeed, blocklist servers could naturally become coordination servers for the Federated Learning protocol. This proof-of-concept is necessary to validate the design before scaling it. If spam filtering is generalized on the Fediverse, we can expect adversarial behaviors from the spammers. We will need to anticipate such behaviors.
 
-- Creating datasets
+2. **Extend to content moderation in general**. Spam filtering is one moderation task among many others. If the federated spam filtering works, it would be a significant incentive to assist other moderation tasks (e.g., hate speech detection). Other moderation tasks can be much more complex, so Federated Learning would be critical to have efficient AI-assisted systems.
+
+3. **Create datasets**. Datasets often motivate researchers to study a specific application field. Spam datasets are available for emails, tweets, and SMS. It would be interesting to build a spam dataset of the Fediverse. Such a dataset could emphasize differences (or similarities) between the Fediverse and other applications. Datasets are extremely valuable for researchers and attract a lot of research attention when the dataset is of good quality. 
+
+**If any of these tasks interests you, please contact me so we can collaborate!** I am willing to pursue this project, but I'll need collaboration within the Fediverse admin/moderator communities to succeed.
