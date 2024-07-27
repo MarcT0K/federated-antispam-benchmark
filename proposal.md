@@ -93,7 +93,7 @@ Besides the federated extension, this benchmark highlighted other potential impr
 
 Based on the forementionned elements, we can describe several directions to pursue this work:
 
-1. **Develop and deploy a federated spam filtering**. As suggested in previous discussion with members of IFTAS, we could reuse the existing architecture of blocklists. Indeed, blocklist servers could naturally become coordination servers for the Federated Learning protocol. This proof-of-concept is necessary to validate the design before scaling it. If spam filtering is generalized on the Fediverse, we can expect adversarial behaviors from the spammers. We will need to anticipate such behaviors.
+1. **Develop and deploy a federated spam filtering**. As suggested in previous discussion with members of IFTAS, we could reuse the existing architecture of blocklists. Indeed, blocklist servers could naturally become coordination servers for the Federated Learning protocol. This proof-of-concept is necessary to validate the design before scaling it. If spam filtering is generalized on the Fediverse, we can expect adversarial behaviors from the spammers. We will need to anticipate such behaviors. For the shuffling-based protocol, I could deploy a dedicated shuffling server in my University.
 
 2. **Extend to content moderation in general**. Spam filtering is one moderation task among many others. If the federated spam filtering works, it would be a significant incentive to assist other moderation tasks (e.g., hate speech detection). Other moderation tasks can be much more complex, so Federated Learning would be critical to have efficient AI-assisted systems.
 
